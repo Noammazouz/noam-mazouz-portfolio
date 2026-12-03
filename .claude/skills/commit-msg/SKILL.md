@@ -14,3 +14,4 @@ disallowed-tools: Edit Write
 - Otherwise run one `git commit` command. Run nothing else: no add, push, amend or branch changes.
 - No Co-Authored-By line.
 - Reply with only the commit hash and summary line.
+- 
