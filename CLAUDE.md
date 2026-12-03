@@ -7,7 +7,7 @@ Personal portfolio for Noam Mazouz, a B.Sc. Computer Science graduate (Hadassah 
 
 ## Stack
 
-React 19 + Vite 8 SPA, TypeScript 6 (strict), Tailwind v4 (`@theme` tokens), React Router 7, cmdk, simple-icons, self-hosted fonts via `@fontsource-variable`. Tests use Vitest, Testing Library and jsdom. Node 22.
+React + Vite SPA, TypeScript strict, Tailwind. Versions are in `package.json`.
 
 ## Commands
 
@@ -24,16 +24,10 @@ React 19 + Vite 8 SPA, TypeScript 6 (strict), Tailwind v4 (`@theme` tokens), Rea
 - On Windows/PowerShell, pass multi-line commit messages with a here-string (`@" ... "@`), not a bash heredoc.
 - `ralph/` holds the Ralph loop (`PROMPT.md`, `fix_plan.md`, `progress.md`). When working through the loop, take one unchecked item, finish it, run the gates and log it in `progress.md`.
 
-
 ## Layout
 
-- `src/data/*.ts`: **all personal content** as typed data (`profile.ts`, `projects.ts`, `timeline.ts`, `types.ts`, `site.ts`). Components never hard-code bio text, links or project facts.
-- `src/components/`: one component per file. The groups are `sections/`, `hero/`, `work/`, `layout/`, `palette/`, `icons/` and `ui/`.
-- `src/pages/`: `HomePage`, `CaseStudyPage` (lazy-loaded), `NotFoundPage`.
-- `src/styles/index.css`: design tokens and base styles.
-- `public/`: favicon, og image, `robots.txt`, `sitemap.xml` (keep in sync with project slugs), manifest.
-- `netlify.toml`: build, SPA fallback, security headers and CSP.
-- `private/cv.txt`: CV text, gitignored. Use it as the source of truth for content; never commit it.
+- Personal content lives in `src/data/*.ts`. Components never hard-code bio text, links or project facts.
+- `private/cv.txt` (gitignored) is the source of truth for CV content. Never commit anything in `private/`.
 
 ## Content rules
 
@@ -41,7 +35,7 @@ React 19 + Vite 8 SPA, TypeScript 6 (strict), Tailwind v4 (`@theme` tokens), Rea
 - Never show a phone number, home address or ID. The email is stored as `emailParts` and assembled at runtime with `getEmail()`.
 - The CV is an external Google Docs link, never a hosted file.
 - Projects are static data. Deleting or privatizing a GitHub repo does **not** update the site; edit `projects.ts`, `timeline.ts`, `sitemap.xml` and the tests together.
-- Current projects: `layover-explorer`, `no-one-left` (has a YouTube `video` link), `nba-data-lake`, `chatroom`, `bomberman`. IncidentIQ was removed on purpose; do not re-add it.
+- The project list lives in `src/data/projects.ts`. IncidentIQ was removed on purpose; do not re-add it.
 - Positioning is **junior software development**, matching the CV. Do not reintroduce cybersecurity, SOC or analyst job titles. The SIGINT shift-manager experience stays as background.
 - No fake git-log styling such as commit hashes, `feat:` titles or `HEAD` in the UI. The timeline uses plain dates and titles.
 - Use real arrow characters (`→`, `←`), never HTML entities like `-&gt;`.
@@ -63,6 +57,7 @@ React 19 + Vite 8 SPA, TypeScript 6 (strict), Tailwind v4 (`@theme` tokens), Rea
 - Function components and hooks only. Clean up listeners, rAF loops and observers on unmount.
 - Accessibility: semantic landmarks, one `h1` per route, visible focus styles, `button` for actions and `a` for navigation. Decorative visuals and icons get `aria-hidden="true"` while the text stays the accessible name. Contrast meets WCAG AA.
 - Each section or page has a Vitest + Testing Library smoke test. `src/test/setup.ts` stubs `scrollTo`, canvas, `dialog`, `IntersectionObserver`, `ResizeObserver` and `matchMedia`.
+- One component per file.
 
 ## Gotchas
 
@@ -70,9 +65,3 @@ React 19 + Vite 8 SPA, TypeScript 6 (strict), Tailwind v4 (`@theme` tokens), Rea
 - Use `tsc --noEmit`, not `tsc -b`; the project has no project references.
 - Command-palette jumps to home sections from a case study must navigate to `{ pathname: "/", hash }`. `ScrollManager` retries the hash scroll on requestAnimationFrame until the section exists.
 - When a project page is opened for the first time, it briefly shows "loading..." while the lazy chunk downloads. That is expected.
-
-## Open ideas (not done; only do these when asked)
-
-- Add one real screenshot per project (self-hosted WebP/PNG in `public/`), keeping the terminal card as a fallback.
-- Decide whether to keep the secondary handles in the Contact rows.
-- Run Lighthouse against the deployed site.
