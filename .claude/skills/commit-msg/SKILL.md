@@ -1,12 +1,16 @@
 ---
-description: Drafts a commit message from uncommitted changes. Use when asked for a commit message.
-allowed-tools: Bash(git diff *)
+description: Commits the staged changes with a lowercase message.
+disable-model-invocation: true
+allowed-tools: Bash(git diff *) Bash(git commit *)
+disallowed-tools: Edit Write
 ---
 
-## Diff
-!`git diff HEAD`
+## Staged diff
+!`git diff --staged`
 
 ## Instructions
-Write one commit message: a summary line under 60 characters, then up to 3 bullets on why.
-Commit and tell me the commit name.
-The commit should be lower case only.
+- If the diff is empty, say "nothing staged" and stop.
+- Otherwise run one `git commit` command. Run nothing else: no add, push, amend or branch changes.
+- Message all lowercase: summary under 60 characters, up to 3 bullets stating only what the diff shows.
+- No Co-Authored-By line.
+- Reply with only the commit hash and summary line.
