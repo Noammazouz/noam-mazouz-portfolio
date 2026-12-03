@@ -10,7 +10,7 @@ disallowed-tools: Edit Write
 
 ## Instructions
 - If the diff is empty, say "nothing staged" and stop.
+- Follow the commit rule in CLAUDE.md. Summary under 60 characters, up to 3 bullets stating only what the diff shows.
 - Otherwise run one `git commit` command. Run nothing else: no add, push, amend or branch changes.
-- Message all lowercase: summary under 60 characters, up to 3 bullets stating only what the diff shows.
 - No Co-Authored-By line.
 - Reply with only the commit hash and summary line.
