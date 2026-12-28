@@ -1,4 +1,5 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderRoute } from "./test/renderRoute.tsx";
 
 describe("routing", () => {
@@ -23,6 +24,24 @@ describe("routing", () => {
     expect(screen.getByText(/no such file or directory/i)).toBeInTheDocument();
     renderRoute("/projects/nope");
     expect(await screen.findAllByText(/no such file or directory/i)).toHaveLength(2);
+  });
+
+  it("survives a malformed hash in the URL", () => {
+    renderRoute("/#%");
+    expect(screen.getByRole("heading", { level: 1, name: /noam mazouz/i })).toBeInTheDocument();
+  });
+
+  it("scrolls again when the same section link is clicked twice", async () => {
+    const user = userEvent.setup();
+    renderRoute("/");
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
+    const about = within(screen.getByRole("navigation", { name: /primary/i })).getByRole("link", {
+      name: /^about$/i,
+    });
+    await user.click(about);
+    const afterFirst = scroll.mock.calls.length;
+    await user.click(about);
+    expect(scroll.mock.calls.length).toBeGreaterThan(afterFirst);
   });
 
   it("external links are hardened", () => {

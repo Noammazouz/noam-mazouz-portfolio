@@ -18,14 +18,12 @@ export interface Experience {
 
 export interface Profile {
   name: string;
-  firstName: string;
   role: string;
   location: string;
   tagline: string;
-  intro: string;
   about: string[];
   facts: { label: string; value: string }[];
-  education: { degree: string; school: string; period: string; points: string[] };
+  education: { degree: string; school: string };
   experience: Experience[];
   lookingFor: {
     headline: string;
@@ -57,7 +55,6 @@ export interface Project {
   repo: string;
   /** Public https video. Omitted when the project has none. */
   video?: string;
-  featured: boolean;
 }
 
 export interface TimelineEntry {

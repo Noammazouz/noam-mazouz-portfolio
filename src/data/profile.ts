@@ -2,12 +2,9 @@ import type { Profile } from "./types.ts";
 
 export const profile: Profile = {
   name: "Noam Mazouz",
-  firstName: "Noam",
   role: "Software Developer",
   location: "Israel",
   tagline: "Computer Science graduate seeking a junior software development position.",
-  intro:
-    "I write clean, object-oriented systems in C++, Python, Java and TypeScript, and I stay calm when things break - a habit I picked up running a 24/7 intelligence operations shift.",
   about: [
     "I just completed my B.Sc. in Computer Science at Hadassah Academic College (2023-2026). Over the degree I built games in C++, a data lake for big-data analytics, and full-stack web apps in Node.js and Spring Boot.",
     "Before university I served as a Shift Manager at the Operations Center of the Israel Police Intelligence and Cyber (SIGINT) Division. Leading a team in real time, under pressure and with strict information-security standards, shaped how I approach engineering: understand the system, separate facts from assumptions, and make clear decisions.",
@@ -22,12 +19,6 @@ export const profile: Profile = {
   education: {
     degree: "B.Sc. Computer Science",
     school: "Hadassah Academic College",
-    period: "2023 - 2026",
-    points: [
-      "Algorithms, data structures, operating systems, databases (SQL), mathematics and data science.",
-      "Hands-on with C++, C, Python, JS/TS and Java on Linux and Windows.",
-      "Version control with Git/GitHub and AI-agent assisted workflows with Cursor.",
-    ],
   },
   experience: [
     {

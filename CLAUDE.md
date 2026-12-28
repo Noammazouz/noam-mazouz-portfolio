@@ -20,7 +20,7 @@ React + Vite SPA, TypeScript strict, Tailwind. Versions are in `package.json`.
 - Commit only when asked. One task per commit. Use lowercase conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`).
 - **Never push unless Noam explicitly says "push".** Pushing deploys the site.
 - Work on `feture/dev`. `main` auto-deploys: never commit on it unless Noam explicitly asks.
-- Don't switch or create branches without asking. If the current branch is `main`, stop and ask before changing or committing anything. 
+- Don't switch or create branches without asking. If the current branch is `main`, stop and ask before changing or committing anything.
 - On Windows/PowerShell, pass multi-line commit messages with a here-string (`@" ... "@`), not a bash heredoc.
 - `ralph/` holds the Ralph loop (`PROMPT.md`, `fix_plan.md`, `progress.md`). When working through the loop, take one unchecked item, finish it, run the gates and log it in `progress.md`.
 

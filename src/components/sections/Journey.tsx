@@ -21,9 +21,7 @@ export default function Journey() {
                 i === 0 ? "border-signal bg-signal" : "border-paper/60 bg-ink"
               }`}
             />
-            <p className="font-mono text-xs text-mute">
-              <time>{entry.date}</time>
-            </p>
+            <p className="font-mono text-xs text-mute">{entry.date}</p>
             <h3 className="mt-2 text-xl font-medium md:text-2xl">{entry.title}</h3>
             <p className="mt-2 max-w-2xl leading-relaxed text-paper/75">{entry.body}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">

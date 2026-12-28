@@ -1,8 +1,16 @@
+import sitemap from "../../public/sitemap.xml?raw";
 import { getEmail, profile } from "./profile.ts";
 import { getProject, projects } from "./projects.ts";
+import { SITE_URL } from "./site.ts";
 import { timeline } from "./timeline.ts";
 
 describe("content data", () => {
+  it("lists exactly the current projects in the sitemap", () => {
+    const listed = [...sitemap.matchAll(/<loc>(.+?)<\/loc>/g)].map((m) => m[1]);
+    const expected = [`${SITE_URL}/`, ...projects.map((p) => `${SITE_URL}/projects/${p.slug}`)];
+    expect(listed.sort()).toEqual(expected.sort());
+  });
+
   it("has unique project slugs that resolve", () => {
     const slugs = projects.map((p) => p.slug);
     expect(new Set(slugs).size).toBe(slugs.length);

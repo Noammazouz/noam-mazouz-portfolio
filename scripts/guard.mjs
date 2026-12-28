@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const FORBIDDEN_EXTENSIONS = /\.(pdf|docx?|odt|rtf)$/i;
-const FORBIDDEN_PATHS = /^(private\/|\.env($|\.(?!example$)))/;
+const FORBIDDEN_PATHS = /(^|\/)(private\/|\.env($|\.(?!example$)))/;
 const SKIP_CONTENT_SCAN = /(^package-lock\.json$|\.(png|jpe?g|webp|ico|woff2?)$)/i;
 
 const SECRET_PATTERNS = [
