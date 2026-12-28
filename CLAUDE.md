@@ -59,6 +59,12 @@ React + Vite SPA, TypeScript strict, Tailwind. Versions are in `package.json`.
 - Each section or page has a Vitest + Testing Library smoke test. `src/test/setup.ts` stubs `scrollTo`, canvas, `dialog`, `IntersectionObserver`, `ResizeObserver` and `matchMedia`.
 - One component per file.
 
+## Dead code and duplicates
+
+- After every code change, run `npx knip` (dead code) and `npx jscpd src scripts --min-tokens 50` (duplicates).
+- Remove dead code and merge duplicates that the change introduced. Report older findings instead of fixing them unasked.
+- Verify a finding with a search before deleting anything. An export used only inside its own file is not dead code.
+
 ## Gotchas
 
 - ESLint is pinned to v9 because `eslint-plugin-jsx-a11y` does not support v10. Don't upgrade it or use `--legacy-peer-deps`.
