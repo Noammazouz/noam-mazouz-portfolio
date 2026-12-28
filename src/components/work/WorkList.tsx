@@ -33,7 +33,6 @@ export default function WorkList() {
                   onFocus={() => {
                     setActive(i);
                   }}
-                  data-active={isActive ? "true" : undefined}
                   className="group grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-4 gap-y-3 pt-8 pb-3 transition-colors md:grid-cols-[4rem_minmax(0,2fr)_minmax(0,2fr)_5rem] md:pt-10 md:pb-4 lg:py-10"
                 >
                   <span

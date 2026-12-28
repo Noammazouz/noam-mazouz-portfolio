@@ -19,8 +19,10 @@ import {
   siMysql,
   siNeo4j,
   siNodedotjs,
+  siPostgresql,
   siPostman,
   siPython,
+  siRabbitmq,
   siReact,
   siSfml,
   siSpring,
@@ -57,6 +59,8 @@ const SKILL_ICONS: Record<string, SimpleIcon> = {
   Thymeleaf: siThymeleaf,
   "MySQL / MariaDB": siMysql,
   MariaDB: siMariadb,
+  PostgreSQL: siPostgresql,
+  RabbitMQ: siRabbitmq,
   SQLite: siSqlite,
   DuckDB: siDuckdb,
   Parquet: siApacheparquet,
@@ -68,6 +72,7 @@ const SKILL_ICONS: Record<string, SimpleIcon> = {
   Postman: siPostman,
   Cursor: siCursor,
   Linux: siLinux,
+  "Linux kernel": siLinux,
 };
 
 export function iconFor(name: string): SimpleIcon | undefined {

@@ -4,6 +4,48 @@ const GH = "https://github.com/Noammazouz";
 
 export const projects: Project[] = [
   {
+    slug: "firewall",
+    title: "Firewall",
+    tagline: "Rules managed through a web API, enforced in the Linux kernel",
+    year: "2026",
+    context: "Excellenteam bootcamp",
+    team: "Solo project",
+    stack: [
+      "C",
+      "Python",
+      "TypeScript",
+      "Linux kernel",
+      "Node.js",
+      "Express",
+      "RabbitMQ",
+      "PostgreSQL",
+      "Docker",
+    ],
+    summary:
+      "An end-to-end firewall: a Node.js API accepts rules, a Python service stores them in PostgreSQL, and a C agent on the protected machine loads them into a Linux kernel module that drops matching IPv4 packets.",
+    problem:
+      "Firewall rules should be easy to manage from an application, but packets are filtered inside the kernel, where there is no HTTP or JSON and an update must never be half-applied.",
+    highlights: [
+      "Linux kernel module in C that filters incoming and outgoing IPv4 packets through Netfilter hooks, by IP address and direction or by TCP/UDP destination port.",
+      "Rulesets are validated as a whole and swapped in under RCU, so the packet path never sees a half-built set.",
+      "User-space agent in C, run as a hardened systemd service, that polls the API and sends the full ruleset over Generic Netlink. If a poll fails, the kernel keeps its last ruleset.",
+      "Asynchronous writes: Node.js validates each request and publishes a command to RabbitMQ, and a Python service is the only writer to PostgreSQL.",
+      "Idempotent processing: each command is recorded in the same transaction as its rule change, so a redelivered message is not applied twice.",
+      "More than 1,200 automated tests across the Node.js and Python services.",
+    ],
+    architecture: [
+      { layer: "API", detail: "Node.js + Express gateway, commands published to RabbitMQ" },
+      { layer: "Rules", detail: "Python consumer, the single writer to PostgreSQL" },
+      { layer: "Agent", detail: "C service: HTTP polling → Generic Netlink" },
+      { layer: "Kernel", detail: "Netfilter module with an RCU-protected ruleset" },
+    ],
+    takeaways: [
+      "Keeping HTTP and JSON in user space, with only a small typed message crossing into the kernel.",
+      "Designing for asynchronous writes, where accepted does not yet mean saved.",
+    ],
+    repo: `${GH}/Firewall`,
+  },
+  {
     slug: "layover-explorer",
     title: "Layover Explorer",
     tagline: "Turn long layovers into city trips",
@@ -41,7 +83,6 @@ export const projects: Project[] = [
       "Layered architecture that keeps business logic out of controllers.",
     ],
     repo: `${GH}/Layover_Explorer`,
-    featured: true,
   },
   {
     slug: "no-one-left",
@@ -73,7 +114,6 @@ export const projects: Project[] = [
     ],
     repo: `${GH}/No-one-left`,
     video: "https://www.youtube.com/watch?v=DokEE1DdMGM",
-    featured: true,
   },
   {
     slug: "nba-data-lake",
@@ -105,7 +145,6 @@ export const projects: Project[] = [
       "Writing SQL that answers business questions.",
     ],
     repo: `${GH}/Big_Data_Project`,
-    featured: true,
   },
   {
     slug: "chatroom",
@@ -135,7 +174,6 @@ export const projects: Project[] = [
       "Efficient polling as a pragmatic real-time strategy.",
     ],
     repo: `${GH}/ChatRoom`,
-    featured: false,
   },
   {
     slug: "bomberman",
@@ -162,7 +200,6 @@ export const projects: Project[] = [
     ],
     takeaways: ["Encapsulation and single-responsibility in practice."],
     repo: `${GH}/Bomeberman_Project`,
-    featured: false,
   },
 ];
 

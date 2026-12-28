@@ -3,9 +3,27 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { getEmail, profile } from "../../data/profile.ts";
 import { projects } from "../../data/projects.ts";
-import { useCopyToClipboard } from "../../hooks/useCopyToClipboard.ts";
+import { useCopyToClipboard, type CopyStatus } from "../../hooks/useCopyToClipboard.ts";
 import { NAV_SECTIONS } from "../layout/navSections.ts";
 import { usePalette } from "./usePalette.ts";
+
+const groupClass = "px-1 py-2 [&_[cmdk-group-heading]]:label";
+const itemClass =
+  "flex cursor-pointer items-center justify-between gap-4 px-3 py-2 font-mono text-sm data-[selected=true]:bg-signal data-[selected=true]:text-ink";
+const hintClass = "text-[10px] tracking-widest uppercase opacity-60";
+
+const { cv, github, linkedin } = profile.links;
+const EXTERNAL_ACTIONS = [
+  { label: "Open CV", value: `open cv resume ${cv.label}`, href: cv.href },
+  { label: "GitHub", value: `github ${github.handle}`, href: github.href },
+  { label: "LinkedIn", value: `linkedin ${linkedin.handle}`, href: linkedin.href },
+];
+
+const COPY_HINT: Record<CopyStatus, string> = {
+  idle: "clipboard",
+  copied: "copied",
+  failed: "copy failed",
+};
 
 function openHttps(href: string) {
   if (!href.startsWith("https://")) return;
@@ -31,17 +49,14 @@ export default function CommandPalette() {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    function onCancel(e: Event) {
-      e.preventDefault();
-      close();
-    }
     function onClick(e: MouseEvent) {
       if (e.target === dialog) close();
     }
-    dialog.addEventListener("cancel", onCancel);
+    // "close" fires however the dialog closes (Esc included), so the state cannot go stale.
+    dialog.addEventListener("close", close);
     dialog.addEventListener("click", onClick);
     return () => {
-      dialog.removeEventListener("cancel", onCancel);
+      dialog.removeEventListener("close", close);
       dialog.removeEventListener("click", onClick);
     };
   }, [close]);
@@ -64,105 +79,88 @@ export default function CommandPalette() {
       <h2 id="palette-title" className="sr-only">
         Command palette
       </h2>
-      <Command loop label="Command palette" className="flex flex-col">
-        <div className="flex items-center gap-3 border-b border-line px-4">
-          <span aria-hidden="true" className="font-mono text-signal">
-            &gt;
-          </span>
-          <Command.Input
-            placeholder="Jump to a section, project, or action..."
-            className="w-full bg-transparent py-4 font-mono text-sm outline-none placeholder:text-mute"
-          />
-          <kbd className="hidden font-mono text-[10px] text-mute sm:inline">ESC</kbd>
-        </div>
-        <Command.List className="max-h-[min(22rem,50vh)] overflow-y-auto p-2">
-          <Command.Empty className="px-3 py-6 font-mono text-xs text-mute">
-            No matching commands.
-          </Command.Empty>
+      <p role="status" className="sr-only">
+        {status === "idle" ? "" : COPY_HINT[status]}
+      </p>
+      {/* Mounted only while open, so each opening starts with an empty search. */}
+      {isOpen && (
+        <Command loop label="Command palette" className="flex flex-col">
+          <div className="flex items-center gap-3 border-b border-line px-4">
+            <span aria-hidden="true" className="font-mono text-signal">
+              &gt;
+            </span>
+            <Command.Input
+              placeholder="Jump to a section, project, or action..."
+              className="w-full bg-transparent py-4 font-mono text-sm outline-none placeholder:text-mute"
+            />
+            <kbd className="hidden font-mono text-[10px] text-mute sm:inline">ESC</kbd>
+          </div>
+          <Command.List className="max-h-[min(22rem,50vh)] overflow-y-auto p-2">
+            <Command.Empty className="px-3 py-6 font-mono text-xs text-mute">
+              No matching commands.
+            </Command.Empty>
 
-          <Command.Group heading="Navigate" className="px-1 py-2 [&_[cmdk-group-heading]]:label">
-            {NAV_SECTIONS.map((s) => (
+            <Command.Group heading="Navigate" className={groupClass}>
+              {NAV_SECTIONS.map((s) => (
+                <Command.Item
+                  key={s.id}
+                  value={`${s.label} section ${s.id}`}
+                  onSelect={() => {
+                    go(`/#${s.id}`);
+                  }}
+                  className={itemClass}
+                >
+                  {s.label}
+                  <span className={hintClass}>#{s.id}</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+
+            <Command.Group heading="Projects" className={groupClass}>
+              {projects.map((p) => (
+                <Command.Item
+                  key={p.slug}
+                  value={`${p.title} ${p.tagline} ${p.stack.join(" ")}`}
+                  onSelect={() => {
+                    go(`/projects/${p.slug}`);
+                  }}
+                  className={itemClass}
+                >
+                  {p.title}
+                  <span className={hintClass}>{p.year}</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+
+            <Command.Group heading="Actions" className={groupClass}>
               <Command.Item
-                key={s.id}
-                value={`${s.label} section ${s.id}`}
+                value="copy email contact"
                 onSelect={() => {
-                  go(`/#${s.id}`);
+                  void copy(getEmail());
                 }}
-                className="flex cursor-pointer items-center justify-between px-3 py-2 font-mono text-sm data-[selected=true]:bg-signal data-[selected=true]:text-ink"
+                className={itemClass}
               >
-                {s.label}
-                <span className="text-[10px] tracking-widest uppercase opacity-60">#{s.id}</span>
+                Copy email
+                <span className={hintClass}>{COPY_HINT[status]}</span>
               </Command.Item>
-            ))}
-          </Command.Group>
-
-          <Command.Group heading="Projects" className="px-1 py-2 [&_[cmdk-group-heading]]:label">
-            {projects.map((p) => (
-              <Command.Item
-                key={p.slug}
-                value={`${p.title} ${p.tagline} ${p.stack.join(" ")}`}
-                onSelect={() => {
-                  go(`/projects/${p.slug}`);
-                }}
-                className="flex cursor-pointer items-center justify-between gap-4 px-3 py-2 font-mono text-sm data-[selected=true]:bg-signal data-[selected=true]:text-ink"
-              >
-                <span>{p.title}</span>
-                <span className="text-[10px] tracking-widest uppercase opacity-60">{p.year}</span>
-              </Command.Item>
-            ))}
-          </Command.Group>
-
-          <Command.Group heading="Actions" className="px-1 py-2 [&_[cmdk-group-heading]]:label">
-            <Command.Item
-              value="copy email contact"
-              onSelect={() => {
-                void copy(getEmail()).then(() => {
-                  close();
-                });
-              }}
-              className="flex cursor-pointer items-center justify-between px-3 py-2 font-mono text-sm data-[selected=true]:bg-signal data-[selected=true]:text-ink"
-            >
-              Copy email
-              <span className="text-[10px] uppercase opacity-60">
-                {status === "copied" ? "copied" : "clipboard"}
-              </span>
-            </Command.Item>
-            <Command.Item
-              value={`open cv resume ${profile.links.cv.label}`}
-              onSelect={() => {
-                openHttps(profile.links.cv.href);
-                close();
-              }}
-              className="flex cursor-pointer items-center justify-between px-3 py-2 font-mono text-sm data-[selected=true]:bg-signal data-[selected=true]:text-ink"
-            >
-              Open CV
-              <span className="text-[10px] uppercase opacity-60">external</span>
-            </Command.Item>
-            <Command.Item
-              value={`github ${profile.links.github.handle}`}
-              onSelect={() => {
-                openHttps(profile.links.github.href);
-                close();
-              }}
-              className="flex cursor-pointer items-center justify-between px-3 py-2 font-mono text-sm data-[selected=true]:bg-signal data-[selected=true]:text-ink"
-            >
-              GitHub
-              <span className="text-[10px] uppercase opacity-60">external</span>
-            </Command.Item>
-            <Command.Item
-              value={`linkedin ${profile.links.linkedin.handle}`}
-              onSelect={() => {
-                openHttps(profile.links.linkedin.href);
-                close();
-              }}
-              className="flex cursor-pointer items-center justify-between px-3 py-2 font-mono text-sm data-[selected=true]:bg-signal data-[selected=true]:text-ink"
-            >
-              LinkedIn
-              <span className="text-[10px] uppercase opacity-60">external</span>
-            </Command.Item>
-          </Command.Group>
-        </Command.List>
-      </Command>
+              {EXTERNAL_ACTIONS.map((action) => (
+                <Command.Item
+                  key={action.label}
+                  value={action.value}
+                  onSelect={() => {
+                    openHttps(action.href);
+                    close();
+                  }}
+                  className={itemClass}
+                >
+                  {action.label}
+                  <span className={hintClass}>external</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+          </Command.List>
+        </Command>
+      )}
     </dialog>
   );
 }

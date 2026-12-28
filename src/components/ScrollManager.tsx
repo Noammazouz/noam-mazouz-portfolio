@@ -1,33 +1,34 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router";
 
-/** Scrolls to the hash target on navigation, or to the top for a new path. */
+function scrollToId(id: string): boolean {
+  const target = document.getElementById(id);
+  target?.scrollIntoView();
+  return target !== null;
+}
+
+/**
+ * Scrolls to the hash target on navigation, or to the top without one.
+ * `key` changes on every navigation, so choosing the same section again still scrolls.
+ */
 export default function ScrollManager() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
 
   useEffect(() => {
-    const id = hash ? decodeURIComponent(hash.slice(1)) : "";
-
-    function scrollToHash() {
-      const target = id ? document.getElementById(id) : null;
-      if (target) {
-        target.scrollIntoView();
-        return true;
-      }
-      return false;
+    // Not decoded: section ids are plain ASCII, and decodeURIComponent throws on input like "#%".
+    const id = hash.slice(1);
+    if (!id) {
+      window.scrollTo(0, 0);
+      return;
     }
-
-    if (id) {
-      if (scrollToHash()) return;
-      const raf = window.requestAnimationFrame(() => {
-        if (!scrollToHash()) window.scrollTo(0, 0);
-      });
-      return () => {
-        window.cancelAnimationFrame(raf);
-      };
-    }
-    window.scrollTo(0, 0);
-  }, [pathname, hash]);
+    if (scrollToId(id)) return;
+    const raf = window.requestAnimationFrame(() => {
+      if (!scrollToId(id)) window.scrollTo(0, 0);
+    });
+    return () => {
+      window.cancelAnimationFrame(raf);
+    };
+  }, [pathname, hash, key]);
 
   return null;
 }

@@ -10,7 +10,7 @@ interface SeoProps {
 export default function Seo({ title, description = profile.tagline }: SeoProps) {
   const { pathname } = useLocation();
   const fullTitle = title ? `${title} - ${profile.name}` : `${profile.name} - ${profile.role}`;
-  const url = `${SITE_URL}${pathname === "/" ? "/" : pathname}`;
+  const url = `${SITE_URL}${pathname}`;
   const image = `${SITE_URL}/og.svg`;
 
   return (

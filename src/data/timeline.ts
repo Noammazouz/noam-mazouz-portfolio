@@ -3,6 +3,13 @@ import type { TimelineEntry } from "./types.ts";
 /** Newest first. Plain titles — not git commit messages. */
 export const timeline: TimelineEntry[] = [
   {
+    date: "Dec 2026",
+    title: "Firewall",
+    body: "Firewall managed through a web API and enforced by a Linux kernel module, with Node.js, Python, RabbitMQ, and C.",
+    tags: ["systems", "backend"],
+    projectSlug: "firewall",
+  },
+  {
     date: "2026",
     title: "B.Sc. Computer Science",
     body: "Graduated from Hadassah Academic College.",
